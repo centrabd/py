@@ -1,0 +1,5 @@
+[2026-09-27 23:23:01] INFO     | [>>] Starting (batch_size=5)
+[2026-09-27 23:23:13] DEBUG    | Count failed: HTTPSConnectionPool(host='script.google.com', port=443): Max retries exceeded with url: /macros/s/AKfycbyS9uwhOGm_ulpuLr7jjgiUeYC3KZOGY9WAyTvMDQ_AQExvrDFZbK7Ed5_33KloQM8M/exec?action=count&type=delay (Caused by NameResolutionError("HTTPSConnection(host='script.google.com', port=443): Failed to resolve 'script.google.com' ([Errno 11001] getaddrinfo failed)"))
+[2026-09-27 23:23:13] INFO     | [*] Fetching batch of 5 'delay' (since_row=0)...
+[2026-09-27 23:23:25] ERROR    | [X] Fetch error: HTTPSConnectionPool(host='script.google.com', port=443): Max retries exceeded with url: /macros/s/AKfycbyS9uwhOGm_ulpuLr7jjgiUeYC3KZOGY9WAyTvMDQ_AQExvrDFZbK7Ed5_33KloQM8M/exec?action=fetch&type=delay&limit=5 (Caused by NameResolutionError("HTTPSConnection(host='script.google.com', port=443): Failed to resolve 'script.google.com' ([Errno 11001] getaddrinfo failed)"))
+[2026-09-27 23:23:25] ERROR    | [X] Failed to fetch first batch.
