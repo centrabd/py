@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ app_name }} v{{ app_version }}</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121c2e;
+      --panel-alt: #172338;
+      --border: #25344f;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand small {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+    .badge.ok { background: rgba(16,185,129,0.16); color: #34d399; border-color: rgba(16,185,129,0.4); }
+    .badge.warn { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .badge.err { background: rgba(239,68,68,0.16); color: #f87171; border-color: rgba(239,68,68,0.4); }
+    .badge.info { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--blue); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #052e16; font-weight: 700; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.warn { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.5); color: #fde68a; }
+    button.danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.5); color: #fecaca; }
+    button.sm { padding: 4px 10px; font-size: 0.82rem; }
+    .qr-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(18,28,46,0.95));
+      border: 1px solid rgba(245,158,11,0.5);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .qr-card.visible { display: flex; }
+    .qr-card img {
+      width: 240px;
+      height: 240px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-title {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+    .kpi-sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 6px;
+    }
+    .progress {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress > div {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #082f49;
+      border-color: var(--blue);
+      font-weight: 700;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--panel-alt); }
+    .table-wrap { overflow-x: auto; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .log-list {
+      max-height: 420px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.85rem;
+      background: #090f1b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .log-item { padding: 4px 6px; border-bottom: 1px solid rgba(37,52,79,0.5); }
+    .log-ERROR { color: #fca5a5; }
+    .log-WARNING { color: #fde68a; }
+    .log-INFO { color: #cbd5e1; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--panel-alt);
+      border: 1px solid var(--blue);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>
+          منظومة إرسال واتساب المؤتمتة
+          <span id="stateBadge" class="badge info">جاري التحميل...</span>
+        </h1>
+        <small id="subStatus">الإصدار {{ app_version }} | المتصفح: <span id="browserMode">-</span> | آخر فحص: <span id="lastPoll">-</span></small>
+      </div>
+      <div class="actions">
+        <button id="btnPauseResume" class="warn" onclick="togglePause()">إيقاف مؤقت</button>
+        <button class="primary" onclick="controlAction('poll_now')">فحص الشيت الآن</button>
+        <button id="btnToggleHeadless" onclick="toggleHeadless()">إظهار نافذة المتصفح</button>
+        <button onclick="controlAction('restart_browser')">إعادة تشغيل المتصفح</button>
+        <button onclick="controlAction('sync_form')">مزامنة نموذج التحصيل</button>
+      </div>
+    </header>
+
+    <section id="qrCard" class="qr-card">
+      <img id="qrImg" alt="WhatsApp QR Code" />
+      <div>
+        <h2 style="margin:0 0 8px 0;color:#fbbf24;">مطلوب ربط واتساب ويب (مسح رمز QR)</h2>
+        <p style="margin:0 0 10px 0;color:var(--text);">
+          افتح تطبيق واتساب على هاتفك &larr; الأجهزة المرتبطة &larr; ربط جهاز، ثم امسح الرمز الظاهر هنا.
+          يتم تحديث الصورة تلقائياً كل 3 ثوانٍ.
+        </p>
+        <div class="actions">
+          <button class="warn" onclick="controlAction('open_visible')">فتح نافذة المتصفح أمامي</button>
+          <button onclick="controlAction('restart_browser')">تحديث رمز QR</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-kpi">
+      <div class="card">
+        <div class="card-title">إنجاز اليوم والحد اليومي</div>
+        <div class="kpi-value"><span id="kpiTodaySent">0</span> / <span id="kpiDailyCap">80</span></div>
+        <div class="progress"><div id="dailyProgress"></div></div>
+        <div class="kpi-sub">الجلسة الحالية: <span id="kpiSession">0 / 0</span> | فشل اليوم: <span id="kpiTodayFailed">0</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">رسائل التأخير (Delay)</div>
+        <div class="kpi-value" style="color:var(--blue);"><span id="delayPending">0</span> <small style="font-size:0.85rem;color:var(--muted);">معلقة</small></div>
+        <div class="kpi-sub">مرسلة: <span id="delaySent">0</span> | فاشلة: <span id="delayFailed">0</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">رسائل التحصيل (Collection)</div>
+        <div class="kpi-value" style="color:var(--primary);"><span id="collPending">0</span> <small style="font-size:0.85rem;color:var(--muted);">معلقة</small></div>
+        <div class="kpi-sub">مرسلة: <span id="collSent">0</span> | فاشلة: <span id="collFailed">0</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">العملية الحالية والعد التنازلي</div>
+        <div id="kpiActionLabel" style="font-weight:700;font-size:1.02rem;min-height:28px;">-</div>
+        <div class="kpi-sub">المؤقت: <span id="kpiCountdown">-</span> | قيد الانتظار للمحاولة: <span id="kpiRetries">0</span></div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('failed', this)">الرسائل الفاشلة</button>
+      <button class="tab-btn" onclick="switchTab('history', this)">سجل الإرسال</button>
+      <button class="tab-btn" onclick="switchTab('settings', this)">الإعدادات والأمان</button>
+      <button class="tab-btn" onclick="switchTab('logs', this)">السجل المباشر</button>
+    </div>
+
+    <section id="tab-failed" class="tab-panel active card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;">قائمة الرسائل الفاشلة</h3>
+        <button class="warn" onclick="retryAll()">إعادة محاولة الكل</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>النوع</th>
+              <th>الصف</th>
+              <th>السيريال</th>
+              <th>الهاتف</th>
+              <th>السبب</th>
+              <th>آخر تحديث</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="failedBody">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد رسائل فاشلة.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab-panel card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;">أحدث عمليات الإرسال</h3>
+        <select id="historyFilter" onchange="loadHistory()" style="background:var(--panel-alt);color:var(--text);border:1px solid var(--border);padding:6px 10px;border-radius:8px;">
+          <option value="all">الكل</option>
+          <option value="sent">ناجحة فقط</option>
+          <option value="failed">فاشلة فقط</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الحالة</th>
+              <th>النوع</th>
+              <th>الصف</th>
+              <th>السيريال</th>
+              <th>الهاتف</th>
+              <th>ملاحظات</th>
+              <th>مزامنة الشيت</th>
+              <th>الوقت</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab-panel card">
+      <h3 style="margin-top:0;">إعدادات الأتمتة وقواعد الأمان</h3>
+      <form id="settingsForm" onsubmit="saveSettings(event)">
+        <div class="form-grid">
+          <div class="field full">
+            <label>رابط Google Apps Script (Web App URL)</label>
+            <input type="url" name="web_app_url" required />
+          </div>
+          <div class="field">
+            <label>أنواع الرسائل وترتيب الأولوية</label>
+            <select name="enabled_types">
+              <option value="delay,collection">التأخير ثم التحصيل (delay,collection)</option>
+              <option value="collection,delay">التحصيل ثم التأخير (collection,delay)</option>
+              <option value="delay">التأخير فقط (delay)</option>
+              <option value="collection">التحصيل فقط (collection)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>فترة فحص الشيت عند الخمول (ثانية)</label>
+            <input type="number" name="poll_interval_sec" min="15" required />
+          </div>
+          <div class="field">
+            <label>حجم الدفعة (Batch Size)</label>
+            <input type="number" name="batch_size" min="1" max="50" required />
+          </div>
+          <div class="field">
+            <label>الحد اليومي للرسائل (Daily Cap)</label>
+            <input type="number" name="daily_cap" min="1" required />
+          </div>
+          <div class="field">
+            <label>أقل فاصل زمني بين رسالتين (ثانية)</label>
+            <input type="number" name="delay_min_sec" min="5" required />
+          </div>
+          <div class="field">
+            <label>أقصى فاصل زمني بين رسالتين (ثانية)</label>
+            <input type="number" name="delay_max_sec" min="5" required />
+          </div>
+          <div class="field">
+            <label>الحد الأقصى في الدقيقة</label>
+            <input type="number" name="per_minute_max" min="1" required />
+          </div>
+          <div class="field">
+            <label>أقل حجم للجلسة</label>
+            <input type="number" name="session_size_min" min="1" required />
+          </div>
+          <div class="field">
+            <label>أقصى حجم للجلسة</label>
+            <input type="number" name="session_size_max" min="1" required />
+          </div>
+          <div class="field">
+            <label>أقل استراحة بين الجلسات (ثانية)</label>
+            <input type="number" name="session_break_min_sec" min="10" required />
+          </div>
+          <div class="field">
+            <label>أقصى استراحة بين الجلسات (ثانية)</label>
+            <input type="number" name="session_break_max_sec" min="10" required />
+          </div>
+          <div class="field">
+            <label>تفعيل ساعات العمل المحددة</label>
+            <select name="working_hours_enabled">
+              <option value="true">مفعّل</option>
+              <option value="false">معطّل (24 ساعة)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>بداية ساعات العمل (HH:MM)</label>
+            <input type="text" name="work_start" pattern="[0-2]\d:[0-5]\d" required />
+          </div>
+          <div class="field">
+            <label>نهاية ساعات العمل (HH:MM)</label>
+            <input type="text" name="work_end" pattern="[0-2]\d:[0-5]\d" required />
+          </div>
+          <div class="field">
+            <label>إعادة المحاولة عند الخطأ المؤقت</label>
+            <input type="number" name="max_retries" min="0" max="5" required />
+          </div>
+          <div class="field">
+            <label>وضع المتصفح</label>
+            <select name="headless">
+              <option value="true">خفي في الخلفية (Headless)</option>
+              <option value="false">مرئي (Visible)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;">
+          <button type="submit" class="primary">حفظ الإعدادات</button>
+          <button type="button" onclick="controlAction('ping_sheet')">اختبار الاتصال بالشيت</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="tab-logs" class="tab-panel card">
+      <h3 style="margin-top:0;">سجل أحداث النظام المباشر</h3>
+      <div id="logsBox" class="log-list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STATE_LABELS = {
+      STARTING: ["جاري البدء...", "info"],
+      RUNNING: ["يعمل الآن", "ok"],
+      IDLE: ["متصل — في انتظار رسائل", "ok"],
+      PAUSED: ["متوقف مؤقتاً", "warn"],
+      NEEDS_QR: ["بانتظار مسح QR", "warn"],
+      OUTSIDE_HOURS: ["خارج ساعات العمل", "info"],
+      DAILY_CAP_REACHED: ["اكتمل الحد اليومي", "warn"],
+      SESSION_BREAK: ["استراحة أمان", "info"],
+      NO_INTERNET: ["انقطع الإنترنت", "err"],
+      ERROR: ["خطأ بالمتصفح", "err"],
+      STOPPED: ["متوقف", "err"],
+      NO_WORKER: ["وضع العرض فقط", "info"]
+    };
+
+    let currentPaused = false;
+    let currentHeadless = true;
+    let nextActionTargetMs = null;
+    let settingsLoaded = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+      if (name === "failed") loadFailed();
+      if (name === "history") loadHistory();
+      if (name === "logs") loadEvents();
+    }
+
+    async function apiJson(url, opts) {
+      const res = await fetch(url, opts);
+      return await res.json();
+    }
+
+    function updateCountdown() {
+      const el = document.getElementById("kpiCountdown");
+      if (!nextActionTargetMs) {
+        el.textContent = "-";
+        return;
+      }
+      const diff = Math.max(0, Math.floor((nextActionTargetMs - Date.now()) / 1000));
+      const m = Math.floor(diff / 60);
+      const s = diff % 60;
+      el.textContent = m > 0 ? `${m}د ${s}ث` : `${s}ث`;
+    }
+
+    async function refreshStatus() {
+      try {
+        const data = await apiJson("/api/status");
+        if (!data.success) return;
+        const w = data.worker;
+        const stats = data.today_stats;
+        const [label, cls] = STATE_LABELS[w.state] || [w.state, "info"];
+
+        const badge = document.getElementById("stateBadge");
+        badge.textContent = label;
+        badge.className = "badge " + cls;
+
+        currentPaused = !!w.paused;
+        currentHeadless = !!w.headless;
+        document.getElementById("btnPauseResume").textContent = currentPaused ? "استئناف العمل" : "إيقاف مؤقت";
+        document.getElementById("btnToggleHeadless").textContent = currentHeadless ? "إظهار نافذة المتصفح" : "إخفاء نافذة المتصفح";
+        document.getElementById("browserMode").textContent = currentHeadless ? "خفي (Background)" : "مرئي (Visible)";
+        document.getElementById("lastPoll").textContent = w.last_poll_at || "-";
+
+        const qrCard = document.getElementById("qrCard");
+        if (w.state === "NEEDS_QR" && w.qr_available) {
+          qrCard.classList.add("visible");
+          document.getElementById("qrImg").src = "/api/qr.png?t=" + Date.now();
+        } else {
+          qrCard.classList.remove("visible");
+        }
+
+        document.getElementById("kpiTodaySent").textContent = w.today_sent;
+        document.getElementById("kpiDailyCap").textContent = w.daily_cap;
+        const pct = Math.min(100, Math.round((w.today_sent / Math.max(1, w.daily_cap)) * 100));
+        document.getElementById("dailyProgress").style.width = pct + "%";
+        document.getElementById("kpiSession").textContent = `${w.session_sent} / ${w.session_target}`;
+        document.getElementById("kpiTodayFailed").textContent = stats.failed || 0;
+
+        const d = (w.sheet_counts && w.sheet_counts.delay) || {};
+        const c = (w.sheet_counts && w.sheet_counts.collection) || {};
+        document.getElementById("delayPending").textContent = d.pending ?? 0;
+        document.getElementById("delaySent").textContent = d.sent ?? 0;
+        document.getElementById("delayFailed").textContent = d.failed ?? 0;
+        document.getElementById("collPending").textContent = c.pending ?? 0;
+        document.getElementById("collSent").textContent = c.sent ?? 0;
+        document.getElementById("collFailed").textContent = c.failed ?? 0;
+
+        document.getElementById("kpiActionLabel").textContent = w.next_action_label || label;
+        document.getElementById("kpiRetries").textContent = w.pending_retries || 0;
+        nextActionTargetMs = w.next_action_at ? Date.parse(w.next_action_at.replace(" ", "T")) : null;
+        updateCountdown();
+
+        if (!settingsLoaded && data.settings) {
+          populateSettingsForm(data.settings);
+          settingsLoaded = true;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function populateSettingsForm(cfg) {
+      const form = document.getElementById("settingsForm");
+      for (const [key, val] of Object.entries(cfg)) {
+        const input = form.elements[key];
+        if (!input) continue;
+        input.value = typeof val === "boolean" ? (val ? "true" : "false") : String(val);
+      }
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const form = e.target;
+      const payload = {};
+      for (const el of form.elements) {
+        if (!el.name) continue;
+        payload[el.name] = el.value;
+      }
+      const res = await apiJson("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.success) {
+        populateSettingsForm(res.settings);
+        showToast("تم حفظ الإعدادات وتطبيقها.");
+      } else {
+        showToast("خطأ: " + (res.error || "تعذر الحفظ"));
+      }
+    }
+
+    async function controlAction(action) {
+      const res = await apiJson("/api/control/" + action, { method: "POST" });
+      if (res.success) {
+        showToast(res.message || "تم تنفيذ الأمر بنجاح.");
+        refreshStatus();
+      } else {
+        showToast("خطأ: " + (res.error || "فشل التنفيذ"));
+      }
+    }
+
+    function togglePause() {
+      controlAction(currentPaused ? "resume" : "pause");
+    }
+
+    function toggleHeadless() {
+      controlAction(currentHeadless ? "open_visible" : "switch_headless");
+    }
+
+    async function loadFailed() {
+      const res = await apiJson("/api/failed");
+      const body = document.getElementById("failedBody");
+      if (!res.items || !res.items.length) {
+        body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد رسائل فاشلة.</td></tr>';
+        return;
+      }
+      body.innerHTML = res.items.map(r => `
+        <tr>
+          <td>${r.date_key}</td>
+          <td>${r.msg_type}</td>
+          <td>${r.row_id}</td>
+          <td>${r.serial || "-"}</td>
+          <td dir="ltr">${r.phone || "-"}</td>
+          <td>${r.notes || r.error_type || "-"}</td>
+          <td>${r.updated_at}</td>
+          <td><button class="sm primary" onclick="retryOne(${r.id})">إعادة محاولة</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function retryOne(id) {
+      const res = await apiJson("/api/retry/" + id, { method: "POST" });
+      showToast(res.message || res.error || "تم");
+      refreshStatus();
+    }
+
+    async function retryAll() {
+      const res = await apiJson("/api/retry-all", { method: "POST" });
+      showToast(res.message || res.error || "تم");
+      refreshStatus();
+    }
+
+    async function loadHistory() {
+      const f = document.getElementById("historyFilter").value;
+      const res = await apiJson(`/api/history?limit=60&status=${encodeURIComponent(f)}`);
+      const body = document.getElementById("historyBody");
+      if (!res.items || !res.items.length) {
+        body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد سجلات بعد.</td></tr>';
+        return;
+      }
+      body.innerHTML = res.items.map(r => `
+        <tr>
+          <td><span class="badge ${r.status === 'sent' ? 'ok' : 'err'}">${r.status === 'sent' ? 'تم الإرسال' : 'فشل'}</span></td>
+          <td>${r.msg_type}</td>
+          <td>${r.row_id}</td>
+          <td>${r.serial || "-"}</td>
+          <td dir="ltr">${r.phone || "-"}</td>
+          <td>${r.notes || "-"}</td>
+          <td>${r.sheet_synced ? "نعم" : "لا"}</td>
+          <td>${r.updated_at}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadEvents() {
+      const res = await apiJson("/api/events?limit=100");
+      const box = document.getElementById("logsBox");
+      if (!res.items || !res.items.length) {
+        box.innerHTML = '<div class="log-item">لا توجد أحداث مسجلة بعد.</div>';
+        return;
+      }
+      box.innerHTML = res.items.map(e =>
+        `<div class="log-item log-${e.level}">[${e.created_at}] [${e.level}] ${e.message}</div>`
+      ).join("");
+    }
+
+    refreshStatus();
+    loadFailed();
+    setInterval(refreshStatus, 3000);
+    setInterval(updateCountdown, 1000);
+    setInterval(() => {
+      if (document.getElementById("tab-logs").classList.contains("active")) loadEvents();
+      if (document.getElementById("tab-failed").classList.contains("active")) loadFailed();
+      if (document.getElementById("tab-history").classList.contains("active")) loadHistory();
+    }, 6000);
+  </script>
+</body>
+</html>
